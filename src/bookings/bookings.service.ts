@@ -1,6 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { paginate } from '../common/pagination.js';
 import { Booking, bookings } from './bookings.data.js';
+import { bookingSchema } from './bookings.schemas.js';
 
 @Injectable()
 export class BookingsService {
@@ -37,7 +42,12 @@ export class BookingsService {
 
   update(id: number, changes: Partial<Omit<Booking, 'id'>>) {
     const booking = this.findOne(id);
-    Object.assign(booking, changes);
+    const { id: _id, ...current } = booking;
+    const result = bookingSchema.safeParse({ ...current, ...changes });
+    if (!result.success) {
+      throw new BadRequestException(result.error.issues);
+    }
+    Object.assign(booking, result.data);
     return booking;
   }
 

@@ -1,6 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { paginate } from '../common/pagination.js';
 import { Equipment, equipments } from './equipments.data.js';
+import { equipmentSchema } from './equipments.schemas.js';
 
 @Injectable()
 export class EquipmentsService {
@@ -8,14 +13,14 @@ export class EquipmentsService {
   private nextId = 11;
 
   findAll(
-    type: string | undefined,
+    category: string | undefined,
     status: string | undefined,
     page: number,
     limit: number,
   ) {
     const filtered = this.items.filter(
       (item) =>
-        (type === undefined || item.type === type) &&
+        (category === undefined || item.category === category) &&
         (status === undefined || item.status === status),
     );
     return paginate(filtered, page, limit);
@@ -42,7 +47,12 @@ export class EquipmentsService {
 
   update(id: number, changes: Partial<Omit<Equipment, 'id'>>) {
     const equipment = this.findOne(id);
-    Object.assign(equipment, changes);
+    const { id: _id, ...current } = equipment;
+    const result = equipmentSchema.safeParse({ ...current, ...changes });
+    if (!result.success) {
+      throw new BadRequestException(result.error.issues);
+    }
+    Object.assign(equipment, result.data);
     return equipment;
   }
 

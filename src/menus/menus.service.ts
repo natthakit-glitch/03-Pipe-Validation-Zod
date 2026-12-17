@@ -1,15 +1,27 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { paginate } from '../common/pagination.js';
 import { Menu, menus } from './menus.data.js';
+import { menuSchema } from './menus.schemas.js';
 
 @Injectable()
 export class MenusService {
   private readonly items: Menu[] = [...menus];
   private nextId = 11;
 
-  findAll(shop: string | undefined, maxPrice: number | undefined, page: number, limit: number) {
+  findAll(
+    category: string | undefined,
+    shop: string | undefined,
+    maxPrice: number | undefined,
+    page: number,
+    limit: number,
+  ) {
     const filtered = this.items.filter(
       (item) =>
+        (category === undefined || item.category === category) &&
         (shop === undefined || item.shop === shop) &&
         (maxPrice === undefined || item.price <= maxPrice),
     );
@@ -39,7 +51,12 @@ export class MenusService {
 
   update(id: number, changes: Partial<Omit<Menu, 'id'>>) {
     const menu = this.findOne(id);
-    Object.assign(menu, changes);
+    const { id: _id, ...current } = menu;
+    const result = menuSchema.safeParse({ ...current, ...changes });
+    if (!result.success) {
+      throw new BadRequestException(result.error.issues);
+    }
+    Object.assign(menu, result.data);
     return menu;
   }
 

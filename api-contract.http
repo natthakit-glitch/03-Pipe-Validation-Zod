@@ -1,7 +1,7 @@
 @baseUrl = http://localhost:3000/v1
 
 ### Equipments: list, filter and pagination
-GET {{baseUrl}}/equipments?type=laptop&status=available&page=1&limit=10
+GET {{baseUrl}}/equipments?category=laptop&status=available&page=1&limit=10
 
 ### Equipments: search by name
 GET {{baseUrl}}/equipments/search?q=canon
@@ -15,7 +15,7 @@ Content-Type: application/json
 
 {
   "name": "Webcam C920",
-  "type": "camera",
+  "category": "camera",
   "status": "available",
   "pricePerDay": 150,
   "year": 2566
@@ -27,7 +27,7 @@ Content-Type: application/json
 
 {
   "name": "Invalid Equipment",
-  "type": "camera",
+  "category": "camera",
   "status": "available",
   "pricePerDay": 5001,
   "year": 2566
@@ -45,7 +45,7 @@ Content-Type: application/json
 DELETE {{baseUrl}}/equipments/10
 
 ### Menus: list, filter and pagination
-GET {{baseUrl}}/menus?shop=ครัวลุงชัย&maxPrice=100&page=1&limit=10
+GET {{baseUrl}}/menus?category=rice&maxPrice=100&page=1&limit=10
 
 ### Menus: search by name or shop
 GET {{baseUrl}}/menus/search?q=noodle
